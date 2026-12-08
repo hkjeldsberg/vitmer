@@ -1,0 +1,15 @@
+# Written by Bandit when it created this folder. Bandit never overwrites
+# this file; edit or delete it as you like.
+# Per-user logs and local state. They can contain prompts, tool arguments
+# and excerpts of file contents, so they are kept out of git.
+turns/
+checkpoints/
+sessions/
+backups/
+artifacts/
+tmp/
+cache/
+pastes/
+graph-run.json
+*.log
+*.local.json

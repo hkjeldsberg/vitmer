@@ -1,0 +1,324 @@
+/* ====================================================================
+   2,5D cel-shadet illustrasjons-kit — delte hover-fysikk-primitiver
+   (design/CEL_KIT.md). Kun transform/opacity/stroke-dashoffset, så
+   alt animerer på 60 fps uten layout. Ro i hvile; animasjonen løper
+   først når kortet holdes eller fokuseres.
+   ==================================================================== */
+
+/* Felles blenk: allecel-animasjonene står stille til hover/fokus. */
+.cel-scene .cel-anim {
+  animation-play-state: paused;
+  will-change: transform, opacity;
+}
+
+@media (hover: hover) {
+  .group:hover .cel-scene .cel-anim,
+  .cel-scene:focus-visible .cel-anim {
+    animation-play-state: running;
+  }
+}
+
+/* Berøringsenheter: hold animasjonen kørende hele tiden. */
+@media not all and (hover: hover) {
+  .cel-scene .cel-anim {
+    animation-play-state: running;
+  }
+}
+
+/* ---------- BuoyantBob: løs flåte, asynkron dytt + ±3° tilt ---------- */
+@keyframes cel-bob {
+  0%   { transform: translateY(0) rotate(0deg); }
+  25%  { transform: translateY(-2.5px) rotate(3deg); }
+  55%  { transform: translateY(1.5px) rotate(-2.5deg); }
+  80%  { transform: translateY(-1px) rotate(1.5deg); }
+  100% { transform: translateY(0) rotate(0deg); }
+}
+.cel-bob { animation: cel-bob 3.2s ease-in-out infinite; }
+.cel-bob--2 { animation-duration: 3.9s; animation-delay: -1.3s; }
+.cel-bob--3 { animation-duration: 4.4s; animation-delay: -2.6s; }
+
+/* ---------- EffervescentBubbles: bobler som stiger og popper ---------- */
+@keyframes cel-rise {
+  0%   { transform: translateY(0) scale(0.6); opacity: 0; }
+  12%  { opacity: 0.95; }
+  70%  { opacity: 0.9; }
+  90%  { transform: translateY(-52px) scale(1); opacity: 0.8; }
+  100% { transform: translateY(-58px) scale(1.05); opacity: 0; }
+}
+.cel-rise { animation: cel-rise 2.8s ease-in infinite; }
+.cel-rise--2 { animation-duration: 3.4s; animation-delay: -0.7s; }
+.cel-rise--3 { animation-duration: 2.4s; animation-delay: -1.5s; }
+.cel-rise--4 { animation-duration: 3.8s; animation-delay: -2.2s; }
+.cel-rise--5 { animation-duration: 3s; animation-delay: -2.9s; }
+.cel-rise--slow { animation-duration: 5.5s; }
+.cel-rise--slow2 { animation-duration: 6.4s; animation-delay: -3.1s; }
+
+/* ---------- SwirlVortex: rotrende, pulserende virvel ---------- */
+@keyframes cel-vortex {
+  0%   { transform: rotate(0deg) scale(1); }
+  50%  { transform: rotate(180deg) scale(1.06); }
+  100% { transform: rotate(360deg) scale(1); }
+}
+.cel-vortex {
+  animation: cel-vortex 7s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- CapillaryFlow: vandring langs kapillær (dash-offset) ---------- */
+@keyframes cel-flow {
+  from { stroke-dashoffset: 48; }
+  to   { stroke-dashoffset: 0; }
+}
+.cel-flow {
+  stroke-dasharray: 7 5;
+  animation: cel-flow 1.6s linear infinite;
+}
+.cel-flow--slow { animation-duration: 2.6s; }
+
+/* Fargen som siver opp/over: voksende fyllflate. */
+@keyframes cel-fill {
+  0%   { transform: translateY(14px); }
+  100% { transform: translateY(0); }
+}
+.cel-fill { animation: cel-fill 4s ease-in-out infinite alternate; }
+
+@keyframes cel-drain {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(20px); }
+}
+.cel-drain { animation: cel-drain 4s ease-in-out infinite alternate; }
+
+/* ---------- ElasticInflate: ballong som puster seg stor ---------- */
+@keyframes cel-inflate {
+  0%   { transform: scale(0.82); }
+  55%  { transform: scale(1.08); }
+  75%  { transform: scale(1.02); }
+  100% { transform: scale(0.82); }
+}
+.cel-inflate {
+  animation: cel-inflate 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* ---------- EruptingFoam: skum som spruter opp og faller ned ---------- */
+@keyframes cel-erupt {
+  0%   { transform: translateY(6px) scale(0.5); opacity: 0; }
+  15%  { opacity: 1; }
+  60%  { transform: translateY(-26px) scale(1); opacity: 1; }
+  85%  { transform: translateY(-34px) scale(0.9); opacity: 0.6; }
+  100% { transform: translateY(-38px) scale(0.7); opacity: 0; }
+}
+.cel-erupt { animation: cel-erupt 2.6s ease-out infinite; }
+.cel-erupt--2 { animation-duration: 3.1s; animation-delay: -0.9s; }
+.cel-erupt--3 { animation-duration: 2.2s; animation-delay: -1.7s; }
+
+/* ---------- PendulumSwing: sving rundt en fikspunkt-akkum ---------- */
+@keyframes cel-swing {
+  0%   { transform: rotate(-24deg); }
+  50%  { transform: rotate(24deg); }
+  100% { transform: rotate(-24deg); }
+}
+.cel-swing { animation: cel-swing 4.5s ease-in-out infinite; }
+
+/* Skygge som kryper (solur): bredde + rotasjon rundt gnomon. */
+@keyframes cel-shadowsweep {
+  0%   { transform: rotate(46deg) scaleX(0.72); }
+  50%  { transform: rotate(-46deg) scaleX(1); }
+  100% { transform: rotate(46deg) scaleX(0.72); }
+}
+.cel-shadowsweep { animation: cel-shadowsweep 7s ease-in-out infinite; }
+
+/* ---------- SparkleTwinkle: facetter som blinker ---------- */
+@keyframes cel-twinkle {
+  0%   { transform: scale(0.4) rotate(0deg); opacity: 0.2; }
+  50%  { transform: scale(1) rotate(45deg); opacity: 1; }
+  100% { transform: scale(0.4) rotate(90deg); opacity: 0.2; }
+}
+.cel-twinkle {
+  animation: cel-twinkle 2.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.cel-twinkle--2 { animation-duration: 3s; animation-delay: -0.8s; }
+.cel-twinkle--3 { animation-duration: 2.7s; animation-delay: -1.6s; }
+
+/* ---------- Drypp: drop som faller og toner ut ---------- */
+@keyframes cel-drip {
+  0%   { transform: translateY(0); opacity: 0; }
+  15%  { opacity: 1; }
+  75%  { transform: translateY(26px); opacity: 1; }
+  95%  { transform: translateY(30px); opacity: 0; }
+  100% { transform: translateY(30px); opacity: 0; }
+}
+.cel-drip { animation: cel-drip 2.2s ease-in infinite; }
+.cel-drip--2 { animation-duration: 2.7s; animation-delay: -0.9s; }
+.cel-drip--3 { animation-duration: 3.1s; animation-delay: -1.8s; }
+
+/* ---------- Regnbuestriper som tegner seg (dash-offset) ---------- */
+@keyframes cel-draw {
+  from { stroke-dashoffset: 120; }
+  to   { stroke-dashoffset: 0; }
+}
+.cel-draw {
+  stroke-dasharray: 120;
+  animation: cel-draw 2.8s ease-in-out infinite alternate;
+}
+.cel-draw--2 { animation-delay: -0.5s; }
+.cel-draw--3 { animation-delay: -1s; }
+
+/* ---------- Bølger: horisontal vandring ---------- */
+@keyframes cel-waveslide {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-24px); }
+}
+.cel-waveslide { animation: cel-waveslide 3.4s linear infinite; }
+
+/* ---------- Rist/poke: fingeren som trykker og slipper ---------- */
+@keyframes cel-poke {
+  0%   { transform: translateY(0); }
+  30%  { transform: translateY(7px); }
+  55%  { transform: translateY(2px); }
+  75%  { transform: translateY(5px); }
+  100% { transform: translateY(0); }
+}
+.cel-poke { animation: cel-poke 2.6s ease-in-out infinite; }
+
+/* Sakte senkning i seig væske. */
+@keyframes cel-sinkslow {
+  0%   { transform: translateY(0) rotate(0deg); opacity: 0.95; }
+  70%  { transform: translateY(16px) rotate(6deg); opacity: 0.95; }
+  100% { transform: translateY(18px) rotate(7deg); opacity: 0; }
+}
+.cel-sinkslow { animation: cel-sinkslow 5s ease-in infinite; }
+
+/* ---------- Cel-tint: farge som bløter inn/ut (blomster, skum) ---------- */
+@keyframes cel-tint {
+  0%   { opacity: 0; }
+  45%  { opacity: 0; }
+  75%  { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+.cel-tint { animation: cel-tint 5s ease-in-out infinite; }
+.cel-tint--2 { animation-delay: -1.6s; }
+.cel-tint--3 { animation-delay: -3.2s; }
+
+/* ---------- Cel-lava: blob som driver opp og senker seg ---------- */
+@keyframes cel-lava {
+  0%   { transform: translateY(0) scale(1); }
+  40%  { transform: translateY(-30px) scale(1.08); }
+  60%  { transform: translateY(-32px) scale(0.96); }
+  100% { transform: translateY(0) scale(1); }
+}
+.cel-lava { animation: cel-lava 5.5s ease-in-out infinite; }
+.cel-lava--2 { animation-duration: 6.8s; animation-delay: -2.4s; }
+.cel-lava--3 { animation-duration: 4.6s; animation-delay: -3.8s; }
+
+/* ---------- Cel-shake: risting (riste pose, snurrende snor) ---------- */
+@keyframes cel-shake {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(-3px); }
+  75%  { transform: translateX(3px); }
+  100% { transform: translateX(0); }
+}
+.cel-shake { animation: cel-shake 0.5s ease-in-out infinite; }
+
+/* ---------- Cel-launch: ballongrakett som farer avgårde ---------- */
+@keyframes cel-launch {
+  0%   { transform: translateX(0) scale(1); opacity: 1; }
+  60%  { transform: translateX(46px) scale(0.9); opacity: 1; }
+  74%  { transform: translateX(58px) scale(0.85); opacity: 0; }
+  75%  { transform: translateX(-10px) scale(1); opacity: 0; }
+  88%  { opacity: 1; }
+  100% { transform: translateX(0) scale(1); opacity: 1; }
+}
+.cel-launch { animation: cel-launch 3s ease-in infinite; }
+
+/* ---------- Cel-descend: fallskjerm som senker seg ---- */
+@keyframes cel-descend {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(22px); }
+}
+.cel-descend { animation: cel-descend 3.2s ease-in-out infinite alternate; }
+
+/* ---------- Cel-wobble: tårn som vipper rundt foten ---------- */
+@keyframes cel-wobble {
+  0%   { transform: rotate(-1.6deg); }
+  50%  { transform: rotate(1.6deg); }
+  100% { transform: rotate(-1.6deg); }
+}
+.cel-wobble {
+  animation: cel-wobble 2.6s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+
+/* ---------- Cel-vibrate: spent snor som summer ---------- */
+@keyframes cel-vibrate {
+  0%   { transform: translateX(0); }
+  25%  { transform: translateX(0.9px); }
+  75%  { transform: translateX(-0.9px); }
+  100% { transform: translateX(0); }
+}
+.cel-vibrate { animation: cel-vibrate 0.18s linear infinite; }
+
+/* ---------- Cel-spin: vindmolle og hjul ---------- */
+@keyframes cel-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+.cel-spin {
+  animation: cel-spin 1.5s linear infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ---------- Cel-roll: kule nedover skråplanet ---------- */
+@keyframes cel-roll {
+  0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+  6%   { opacity: 1; }
+  88%  { transform: translate(70px, 38px) rotate(560deg); opacity: 1; }
+  100% { transform: translate(74px, 40px) rotate(600deg); opacity: 0; }
+}
+.cel-roll { animation: cel-roll 2.2s ease-in infinite; }
+.cel-roll--slow { animation-duration: 3.6s; animation-delay: -1.2s; }
+
+/* ---------- Cel-pulse: hjerteslag / magnet-puls ---------- */
+@keyframes cel-pulse {
+  0%   { transform: scale(1); }
+  30%  { transform: scale(1.18); }
+  55%  { transform: scale(1); }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+.cel-pulse { animation: cel-pulse 1.2s ease-in-out infinite; }
+
+/* ---------- Detaljvisning: scenen spiller inne i det åpne arket ---------- */
+/* Her er det ingen hover-mekanikk — animasjonen går hele tiden mens arket er åpent. */
+
+/* Container rundt scenen i ExperimentDetail-sheetet (flyttet hit fra
+   components/animations/experiment-animations.css, som er borte). */
+.sheet__anim {
+  margin: 4px 0 18px;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  background: var(--paper-deep);
+  overflow: hidden;
+}
+
+.sheet__anim .cel-scene {
+  height: auto;
+  width: 100%;
+  max-height: 300px;
+}
+.sheet__anim .cel-scene .cel-anim {
+  animation-play-state: running;
+}
+
+/* ---------- Redusert bevegelse: stillt bilde ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .cel-scene .cel-anim {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,10 @@
+Now complete the integration by creating `src/hooks/useExperimentFilters.ts` and wiring everything together in `src/app/page.tsx` according to PLAN.md and DESIGN.md.
+
+Requirements:
+1. `src/hooks/useExperimentFilters.ts`:
+   - Manage state for `searchQuery`, `selectedAgeGroup` (broad range), `selectedExactAge` (2–10), `selectedIngredients` (string[]), `selectedDuration`, and `selectedCategory`.
+   - Provide `filteredExperiments`, `resetFilters()`, and `pickRandomExperiment()` (for "Overrask meg!").
+2. `src/app/page.tsx`:
+   - Combine `JournalSpread`, `JournalHeader`, the 2-column asymmetric filter layout (`lg:grid-cols-12`: 7 cols left for Search + WoodenAgeRuler + PantryShelfFilter, 5 cols right for NotepadFilters), and `ExperimentGrid`.
+   - Include realistic Norwegian sample data for the 4 visible cards (*Flyte eller synke? Vannverksted*, *Magisk melk og fargeeksplosjon*, *Regnsky i et glass*, *Vann som går i regnbuebroer*) if no external data file is imported yet, structured cleanly so it can be swapped with the full 110-experiment dataset.
+   - Verify mobile (`375px`), tablet (`768px`), and desktop (`1440px`) responsiveness with zero horizontal overflow.

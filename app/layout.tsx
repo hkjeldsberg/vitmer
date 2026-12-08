@@ -1,0 +1,59 @@
+import type { Metadata, Viewport } from 'next';
+import { Fraunces, Plus_Jakarta_Sans, Caveat } from 'next/font/google';
+import './globals.css';
+
+/* Fraunces — serif til overskrifter og vitmer-ordmerke (DESIGN_PLAN §3, fase 1). */
+const fraunces = Fraunces({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['600', '700'],
+  variable: '--font-serif',
+  display: 'swap',
+});
+
+/* Plus Jakarta Sans — brødtekst, filteretiketter og metadata. */
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['400', '500', '600'],
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+/* Caveat — håndskrift til masking-tape-merker og notatbokkommentarer. */
+const caveat = Caveat({
+  subsets: ['latin', 'latin-ext'],
+  weight: ['600', '700'],
+  variable: '--font-hand',
+  display: 'swap',
+});
+
+export const metadata: Metadata = {
+  title: 'VitMer — Hjemmeforsøk for nysgjerrige barn',
+  description:
+    'VitMer er en norsk katalog med enkle, sanselige hjemmeforsøk for barn fra 2 til 10 år — laget av ting du allerede har på kjøkkenet.',
+};
+
+export const viewport: Viewport = {
+  themeColor: '#f6f1e7',
+  width: 'device-width',
+  initialScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html
+      lang="nb"
+      className={`${fraunces.variable} ${jakarta.variable} ${caveat.variable}`}
+    >
+      <head>
+        {/* Kveldsmodus: sett data-theme før første paint så siden ikke
+            blender i lyst tema. Nøkkelen må matche ThemeToggle.tsx. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem('vitmer-kveldsmodus')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`,
+          }}
+        />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}

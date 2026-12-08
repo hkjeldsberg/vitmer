@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "run_command:ls*",
+      "run_command:node [\"--version\"]*",
+      "run_command:npm [\"--version\"]*",
+      "run_command:node [\"-v\"]*",
+      "run_command:npm [\"-v\"]*",
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/package.json",
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/tsconfig.json",
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/*",
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/lib/types.ts"
+    ]
+  }
+}

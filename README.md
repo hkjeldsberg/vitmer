@@ -1,7 +1,9 @@
-# VitMer
+# VitMer - Bygget med lokal AI
 
 Norsk katalog med enkle hjemmeforsøk for barn fra 2 til 10 år — «vitenskap» + «vit mer».
 Bygget med Next.js (App Router), TypeScript og Supabase. All UI og alt innhold er på norsk (bokmål).
+
+
 
 Dette er **Fase 1 (POC)** fra PRD: 5 ferdig seedede forsøk, responsivt kortrutenett,
 multi-facet-filter (alder, tidsbruk, kategori, «Hva har vi i skapet?», fritekstsøk) og

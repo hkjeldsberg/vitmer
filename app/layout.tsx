@@ -27,6 +27,11 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
+  /* Grunndomeneset for relative metadata-URL-er (canonical osv.). Settes i
+     produksjon via NEXT_PUBLIC_SITE_URL; localhost som trygt lokalfallback. */
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || 'http://localhost:3000'
+  ),
   title: 'VitMer — Hjemmeforsøk for nysgjerrige barn',
   description:
     'VitMer er en norsk katalog med enkle, sanselige hjemmeforsøk for barn fra 2 til 10 år — laget av ting du allerede har på kjøkkenet.',

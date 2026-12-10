@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { JournalSpread } from '@/components/layout/JournalSpread';
 import { JournalHeader } from '@/components/header/JournalHeader';
+import { BadgeShelf } from '@/components/header/BadgeShelf';
 import { SearchCapsule } from '@/components/filters/SearchCapsule';
 import { NotepadFilters } from '@/components/filters/NotepadFilters';
 import { PantryShelfFilter } from '@/components/filters/PantryShelfFilter';
@@ -36,6 +37,9 @@ export default function JournalHome({
   return (
     <JournalSpread>
       <JournalHeader onRandomize={handleRandomize} />
+
+      {/* Telleverk og kategorimerker (PRD fase 2, oppgave 2) — lagret lokalt. */}
+      <BadgeShelf experiments={experiments} />
 
       {/* Asymmetrisk filteroppslag: venstre kolonne (søk, alder, skap)
           og høyre notatbokkolonne. Stables under lg. */}

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { fetchExperimentBySlug, fetchExperiments } from '@/lib/data';
+import { ExperimentImage } from '@/components/ExperimentImage';
 import { CEL_SCENE_BY_SLUG } from '@/components/thumbnails/CelScenes';
 import {
   CATEGORY_LABELS,
@@ -56,6 +57,9 @@ export async function generateMetadata({
       description,
       type: 'article',
       ...(SITE_URL ? { url: `${SITE_URL}/forsok/${experiment.slug}` } : {}),
+      /* Delt bilde når experimentet har ett (vitmer-media) — ellers
+       deler sidene seg på teksten alene. */
+      ...(experiment.image_url ? { images: [experiment.image_url] } : {}),
     },
     twitter: {
       card: 'summary',
@@ -123,11 +127,25 @@ export default async function ForsokPage({
         <h1 className="sheet__title">{experiment.title}</h1>
         <p className="sheet__summary">{experiment.summary}</p>
 
-        {/* Cel-scene som hero — animasjonen går hele tiden (cel-kit.css). */}
-        {Scene && (
-          <div className="sheet__anim" aria-hidden="true">
-            <Scene />
+        {/* Hero: ekte bilde fra vitmer-media når det fins — ellers cel-
+            scenen fra katalogtegneseriene. */}
+        {experiment.image_url ? (
+          <div
+            className="relative mb-5 aspect-[4/3] w-full overflow-hidden rounded-[var(--radius)] border"
+            style={{ borderColor: 'var(--rule)', background: 'var(--paper-deep)' }}
+          >
+            <ExperimentImage
+              experiment={experiment}
+              sizes="(max-width: 768px) 100vw, 720px"
+              priority
+            />
           </div>
+        ) : (
+          Scene && (
+            <div className="sheet__anim" aria-hidden="true">
+              <Scene />
+            </div>
+          )
         )}
 
         {/* Nøkkeltall */}

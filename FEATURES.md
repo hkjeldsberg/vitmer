@@ -1,15 +1,17 @@
 # FEATURES: Ideas for further development
 
-Baseline: 110 experiments seeded in `vitmer.experiments`; Phase 2 requirements
-are met (catalog + "Hva har vi i skapet?" pantry filter). Phase 3 (printables)
-and Phase 2 Tasks 2–3 (Completed experiments / badges) remain per the PRD.
+Baseline: 110 experiments seeded in `vitmer.experiments` (content synced with
+`lib/experiments.ts`); Phase 2 requirements met (catalog, pantry filter,
+slug routes + SEO, completed-experiments badges). Phase 3 (printables)
+remains per the PRD.
 Ideas below are grouped by **functionality**, **performance**, and
 **design/style**, with rough effort/impact estimates against the current code.
 
 Current state (references):
 
-- One page (`app/page.tsx`) holds everything in memory; the detail view is a
-  modal (`components/ExperimentDetail.tsx`) — no per-experiment route.
+- `app/page.tsx` holds the catalog; the detail view is a modal
+  (`components/ExperimentDetail.tsx`) with a link to the canonical
+  `/forsok/[slug]` page (SSG + HowTo JSON-LD, sitemap/robots included).
 - Filtering is client-side (`components/JournalHome.tsx` via
   `useExperimentFilters`) against the full catalog.
 - Every experiment has an animated cel-shaded thumbnail
@@ -38,19 +40,16 @@ Current state (references):
   HowTo JSON-LD. The modal stays as quick preview; the sheet gained a
   «Delbar side ↗» link. `app/sitemap.ts` + `app/robots.ts` included —
   absolute URLs activate once `NEXT_PUBLIC_SITE_URL` is set.
-- **"Completed experiments" in localStorage + badges** (M — PRD Phase 2, Task 2)
-  Groundwork done: experiments can be marked done («Marker som utført») and
-  persist in `localStorage` (`hooks/useCompletedExperiments.ts`). Remaining:
-  a counter plus digital "vitmer badges" per category (e.g. "Chemistry
-  Master", "Weather Scout"). No login, just `localStorage`.
+- **"Completed experiments" in localStorage + badges: DONE** ✅
+  Marking done («Marker som utført») persists in `localStorage`
+  (`hooks/useCompletedExperiments.ts`). New: `components/header/BadgeShelf.tsx`
+  adds a progress counter («X av 110 forsøk utført») plus four digital
+  «vitmer-merker» — Kjemimester, Fysikkforsker, Naturveter, Værveter —
+  earned when every experiment in a category is completed, with a stamp-in
+  animation on the moment a badge is earned (badge logic in `lib/badges.ts`).
 - **Research log / printable PDF** (M — PRD Phase 3)
   A one-page "Forskerlogg" for ages 6–10: hypothesis, drawing, result boxes.
   Can start as print-CSS (`@media print`) without a PDF library.
-- **Sync Supabase content with `lib/experiments.ts`** (S) ⚠️ outstanding
-  The DB rows still carry the old (pre-cleanup) Norwegian titles/summaries —
-  some garbled ("Sopeballer", "Vanns vekt") and even an English word
-  ("without"). Re-seed from `POC_EXPERIMENTS` (script or upsert migration)
-  so live content matches the cleaned POC data.
 
 ### Medium priority
 
@@ -80,10 +79,15 @@ Current state (references):
 
 ## 2. Performance
 
-- **Image optimization** (S, big impact)
-  Once `vitmer-media` is filled: `next/image` with AVIF/WebP, responsive
-  `sizes`, blur placeholder. Today no images cost nothing — they will cost
-  everything if not done right from the start.
+- **Image optimization: groundwork DONE** ✅ (waiting on content)
+  `components/ExperimentImage.tsx` (next/image `fill` + responsive `sizes` +
+  blur placeholder, server-only) is wired into the `/forsok/[slug]` hero and
+  OG `images`; it renders nothing while `image_url` is null, so the cel scenes
+  keep carrying the visual load. `next.config.mjs` sets
+  `formats: ['image/avif', 'image/webp']` and allows the Supabase storage
+  host (`NEXT_PUBLIC_SUPABASE_URL` → `/storage/v1/object/public/**`).
+  Remaining: fill the `vitmer-media` bucket and set `image_url` per row —
+  the optimization then kicks in automatically.
 - **Pagination / "load more" in the grid** (S–M)
   110 client-side cards are fine now, but the catalog will grow. Consider
   `IntersectionObserver` infinite scroll or server-paged chunks (10/20 per
@@ -106,9 +110,10 @@ Current state (references):
   Keep `ExperimentDetail` a minimal client component; move static markup to
   the server where possible to shrink the JS bundle — already good, so
   don't touch without reason.
-- **Measure first** (S)
-  Add `@next/bundle-analyzer` and/or Vercel Analytics before optimizing, so
-  you don't optimize the wrong thing.
+- **Measure first: DONE** ✅
+  `@next/bundle-analyzer` is wired in `next.config.mjs`: run
+  `ANALYZE=true npm run build` for an interactive report
+  (`.next/analyze/*.html`). Vercel Analytics can be added later if desired.
 
 ---
 
@@ -171,11 +176,11 @@ notebooks, physical activity cards". Ideas that push the design there:
 
 ## Suggested order
 
-1. Set `NEXT_PUBLIC_SITE_URL` in production (activates canonical URLs,
-   absolute OG tags, sitemap entries and the robots sitemap reference)
-2. Image pipeline in `vitmer-media` + `next/image` (first 20 experiments)
-3. Badges + counter on top of the completed-experiments store
-   (PRD Phase 2, Task 2)
+1. ~~Set `NEXT_PUBLIC_SITE_URL` in production~~ — set on Vercel; redeploy to
+   activate canonical URLs, absolute OG tags, sitemap and robots
+2. Fill `vitmer-media` with photos/illustrations and set `image_url` rows
+   (the `next/image` pipeline is ready — first 20 experiments)
+3. ~~Badges + counter~~ — done (BadgeShelf + `lib/badges.ts`)
 4. Query split (grid vs. detail) for payload
 5. Print-CSS / Forskerlogg (PRD Phase 3)
 6. Design layer polish: WCAG audit (incl. dark palette), print card

@@ -6,7 +6,7 @@
  * appen kan kjøres og bygges uten backend under POC-fasen.
  */
 
-import { POC_EXPERIMENTS } from './experiments';
+import { POC_EXPERIMENTS, SECRET_EXPERIMENT } from './experiments';
 import { getSupabaseClient } from './supabase';
 import type { Experiment } from './types';
 
@@ -52,5 +52,10 @@ export async function fetchExperimentBySlug(slug: string): Promise<Experiment | 
       console.warn('VitMer: kunne ikke hente forsøk fra Supabase, bruker lokale POC-data.', error.message);
     }
   }
-  return POC_EXPERIMENTS.find((e) => e.slug === slug) ?? null;
+  const local =
+    POC_EXPERIMENTS.find((e) => e.slug === slug) ??
+    // Det hemmelige forsøket (§3.1) har sin egen delbare side selv om
+    // det ikke står i POC-listen.
+    (slug === SECRET_EXPERIMENT.slug ? SECRET_EXPERIMENT : null);
+  return local;
 }

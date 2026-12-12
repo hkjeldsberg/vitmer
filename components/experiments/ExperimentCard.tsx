@@ -27,6 +27,19 @@ const CATEGORY_TINTS: Record<Category, string> = {
   vaer_og_natur: 'bg-accent-slate/10 text-accent-slate',
 };
 
+/**
+ * Deterministisk helling per slug (±0,4°) slik at korta føles festet til
+ * en avisside med nål i stedet for et maskinelt layout (FEATURES_V2 §2.6).
+ * Samme slug gir alltid samme helling — også etter rebuild.
+ */
+function slugTilt(slug: string): number {
+  let hash = 0;
+  for (let i = 0; i < slug.length; i += 1) {
+    hash = (hash * 31 + slug.charCodeAt(i)) % 100000;
+  }
+  return (hash / 100000 - 0.5) * 0.8;
+}
+
 export function ExperimentCard({
   experiment,
   onSelect,
@@ -46,8 +59,10 @@ export function ExperimentCard({
   return (
     <button
       type="button"
+      data-category={experiment.category}
       onClick={() => onSelect(experiment)}
-      className="group flex flex-col overflow-hidden rounded-lg border border-ink-primary/10 bg-card text-left shadow-paper transition-all duration-150 odd:-rotate-[0.5deg] even:rotate-[0.5deg] hover:rotate-0 hover:-translate-y-1 hover:shadow-clip focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-terracotta"
+      style={{ rotate: `${slugTilt(experiment.slug)}deg` }}
+      className="exp-card-cell group flex flex-col overflow-hidden rounded-lg border border-ink-primary/10 bg-card text-left shadow-paper transition-all duration-150 hover:-translate-y-1 hover:shadow-clip active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-terracotta"
     >
       {/* Topframe med illustrasjon og tape-lapp */}
       <div className="exp-card__hero relative flex h-36 items-center justify-center overflow-hidden border-b border-ink-primary/10 bg-[var(--c-page)]">

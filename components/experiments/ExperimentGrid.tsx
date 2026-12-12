@@ -29,7 +29,10 @@ export function ExperimentGrid({
         >
           Alle forsøk
         </h2>
-        <span className="font-hand text-lg leading-none text-ink-muted">
+        <span
+          className="font-hand text-lg leading-none text-ink-muted"
+          aria-live="polite"
+        >
           {/* «Forsøk» er både entall og flertall på norsk */}
           {count} forsøk
         </span>

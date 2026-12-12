@@ -11,6 +11,9 @@ import {
 import Link from 'next/link';
 import { CEL_SCENE_BY_SLUG } from '@/components/thumbnails/CelScenes';
 import { useCompletedExperiments } from '@/hooks/useCompletedExperiments';
+import { printWithTarget } from '@/lib/print';
+import { recordTrailView } from '@/lib/trail';
+import { ReactionPicker } from '@/components/ReactionPicker';
 
 interface WakeLockSentinelLike {
   release: () => Promise<void>;
@@ -26,6 +29,17 @@ export default function ExperimentDetail({
   const [checked, setChecked] = useState<Record<number, boolean>>({});
   const [wakeOn, setWakeOn] = useState(false);
   const sentinel = useRef<WakeLockSentinelLike | null>(null);
+  const closeButtonRef = useRef<HTMLButtonElement>(null);
+
+  // Fokushåndtering (§1.2): flytt fokuset til arket når det åpnes, og
+  // tilbake til utløseren når det lukkes.
+  useEffect(() => {
+    const previouslyFocused = document.activeElement as HTMLElement | null;
+    closeButtonRef.current?.focus();
+    return () => {
+      previouslyFocused?.focus?.();
+    };
+  }, []);
 
   // Lukk med Escape og lås bakgrunnsscroll mens detaljvisningen er åpen.
   useEffect(() => {
@@ -70,6 +84,13 @@ export default function ExperimentDetail({
     };
   }, []);
 
+  // Skjult spor (§3.7): forsøk åpnet i minst to sekunder fanger opp
+  // fragmentet av den hemmelige notaten.
+  useEffect(() => {
+    const timer = window.setTimeout(() => recordTrailView(experiment.slug), 2000);
+    return () => window.clearTimeout(timer);
+  }, [experiment.slug]);
+
   const toggleMaterial = (i: number) => {
     setChecked((prev) => ({ ...prev, [i]: !prev[i] }));
   };
@@ -92,6 +113,18 @@ export default function ExperimentDetail({
             Hold skjermen våken
           </label>
           <div className="flex items-center gap-2">
+            {/* «Hva syns du om forsøket?» (§4.5) — liten reaksjon per slug. */}
+            <ReactionPicker slug={experiment.slug} title={experiment.title} />
+            {/* Skriv ut forsøket som et ark med sjekkbokslista og
+                forskningsnotat-linjere (§2.1). */}
+            <button
+              className="sheet__close"
+              type="button"
+              onClick={() => printWithTarget('sheet')}
+              title="Skriv ut dette forsøket som et ark"
+            >
+              Skriv ut
+            </button>
             {/* Merk forsøket som utført — stempler kortet og arket (globals.css .done-stamp). */}
             <Link
               href={`/forsok/${experiment.slug}`}
@@ -118,7 +151,12 @@ export default function ExperimentDetail({
             >
               {done ? '✓ Utført' : 'Marker som utført'}
             </button>
-            <button className="sheet__close" type="button" onClick={onClose}>
+            <button
+              ref={closeButtonRef}
+              className="sheet__close"
+              type="button"
+              onClick={onClose}
+            >
               Lukk
             </button>
           </div>
@@ -130,7 +168,7 @@ export default function ExperimentDetail({
 
           {/* POC: animert visualisering av forsøket (design/CEL_KIT.md). */}
           {Scene && (
-            <div className="sheet__anim relative" aria-hidden="true">
+            <div className="sheet__anim relative" role="img" aria-label={experiment.title}>
               <Scene />
               {/* «Utført»-stempel på arket — same fjær-animasjon som på kortet. */}
               {done && (
@@ -221,6 +259,13 @@ export default function ExperimentDetail({
               </div>
             </>
           )}
+
+          {/* Linjert «Forskningsnotat» nederst på arket — vises kun i
+              utskrift (§2.1), slik at barnet kan tegne/skrive resultsatater. */}
+          <div className="print-note-area">
+            <h3 className="block-title">Forskningsnotat</h3>
+            <div className="print-note-area__lines" aria-hidden="true" />
+          </div>
         </div>
       </div>
     </div>

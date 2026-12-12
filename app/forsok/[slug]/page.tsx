@@ -142,7 +142,7 @@ export default async function ForsokPage({
           </div>
         ) : (
           Scene && (
-            <div className="sheet__anim" aria-hidden="true">
+            <div className="sheet__anim" role="img" aria-label={experiment.title}>
               <Scene />
             </div>
           )

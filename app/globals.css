@@ -955,3 +955,468 @@ main {
     transform: rotate(-12deg);
   }
 }
+
+/* ============================================================
+   Ytelse og mikro-taktil (FEATURES_V2 §1.1, §2.2, §2.6)
+   ============================================================ */
+
+/* Eksponatkort utenfor viewporten hopper over rendering (og CSS-
+   animasjonsticking) til de nærmer seg. «auto X px» lar leseren huske
+   sist målte høyde så gridet ikke hopper når man scroller. */
+.exp-card-cell {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 380px;
+}
+
+/* Tekstvalg i terracotta i stedet for OS-blått. */
+::selection {
+  background: rgba(194, 85, 47, 0.28);
+}
+[data-theme='dark'] ::selection {
+  background: rgba(208, 138, 107, 0.35);
+}
+
+/* Kategoritoner på masking-tape-lappen (§2.2): samme naturfargede
+   blekkpalett som kategoribadge-ene, Men som tape-farge slik at
+   gridet leser som sorterte journalavsnitt på ett blikk. */
+[data-category='kjemi'] .masking-tape {
+  background-color: rgba(74, 107, 82, 0.5);
+}
+[data-category='fysikk'] .masking-tape {
+  background-color: rgba(194, 85, 47, 0.42);
+}
+[data-category='biologi'] .masking-tape {
+  background-color: rgba(217, 184, 108, 0.6);
+}
+[data-category='vaer_og_natur'] .masking-tape {
+  background-color: rgba(92, 103, 112, 0.4);
+}
+
+/* Synlig fokus also på ark-knapper m/breakpoint — blyantssirkel i moss. */
+.sheet__close:focus-visible,
+.wake-toggle input:focus-visible {
+  outline: 2px solid var(--moss);
+  outline-offset: 2px;
+}
+
+/* ============================================================
+   «Blyantskisse» — tredje tema (FEATURES_V2 §2.5)
+   Hele journalen som en fargelegging: gråskala, synlige
+   konstruksjonstoner og cel-scenene som rene strektegninger.
+   Settes av ThemeToggle via data-theme="sketch" på <html>.
+   ============================================================ */
+
+[data-theme='sketch'] {
+  --c-canvas: 226 223 214;
+  --c-page: 249 248 244;
+  --c-card: 255 255 252;
+  --c-ink: 56 55 50;
+  --c-ink-muted: 122 119 110;
+  --c-moss: 118 122 110;
+  --c-terracotta: 133 122 112;
+  --c-ochre: 156 148 126;
+  --c-slate: 116 121 126;
+  --c-olive: 130 126 108;
+
+  --paper: #f9f8f4;
+  --paper-deep: #efeee8;
+  --ink: #383732;
+  --ink-soft: #6e6b62;
+  --rule: #d3d0c5;
+  --card: #fffffc;
+  --accent: #6f6a5e;
+  --accent-soft: #e9e6dd;
+  --moss: #767a6e;
+  --amber: #8b8371;
+  --shadow: 0 1px 0 var(--rule), 0 10px 24px -18px rgba(56, 55, 50, 0.4);
+
+  --c-dot: rgba(56, 55, 50, 0.05);
+  --c-filterbar: rgba(249, 248, 244, 0.94);
+  --note-border: #c9c5b8;
+  --note-bg: #f1efe7;
+  --note-ink: #5f5b50;
+  --prompt-ink: #5f5b50;
+}
+
+/* Cel-scenene blir strektegninger: alt fargeforløp til grått blekk.
+   Kun filter — ingen endring i scene-koden selv. */
+[data-theme='sketch'] .cel-scene {
+  filter: grayscale(1) contrast(1.06);
+}
+
+/* I sketch-temaet er også tape-lappene blyantgrå. */
+[data-theme='sketch'] .masking-tape {
+  background-color: rgba(150, 146, 134, 0.45);
+}
+
+/* ============================================================
+   Feiring, forskningslogg og utskrift (FEATURES_V2 §2.1, §2.4, §4.2)
+   ============================================================ */
+
+/* Konfettiburst når et merke tjenes — én-shot, GPU-vennlige
+   transform/opacity. Skjult under prefers-reduced-motion. */
+.confetti-field {
+  z-index: 40;
+  border-radius: var(--radius);
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confetti-fall 1.5s ease-in forwards;
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(130px) rotate(340deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .confetti-piece {
+    display: none;
+  }
+}
+
+/* Forskningsloggen (§4.2): skjult på skjermen, skrives ut via
+   data-print-target="log" på <body> (knapp i BadgeShelf). */
+.research-log {
+  display: none;
+}
+
+.research-log__table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+}
+
+.research-log__table th,
+.research-log__table td {
+  border-bottom: 1px solid var(--rule);
+  padding: 6px 8px 6px 0;
+  text-align: left;
+  font-size: 0.95rem;
+}
+
+.research-log__table th {
+  font-family: var(--font-sans, sans-serif);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-soft);
+}
+
+/* «Forskningsnotat»-linjere i bunden av forsøkarket — kun synlig i
+   utskrift (§2.1). */
+.print-note-area {
+  display: none;
+}
+
+.print-note-area__lines {
+  margin-top: 10px;
+  height: 340px;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 27px,
+    var(--rule) 27px,
+    var(--rule) 28px
+  );
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    background-image: none !important;
+  }
+
+  /* Skjul journalen når vi printer forsøkarket eller loggen. */
+  body[data-print-target='sheet'] .journal-content,
+  body[data-print-target='log'] .journal-content {
+    display: none !important;
+  }
+
+  /* Loggutskrift: kun ResearchLog-visible. */
+  body[data-print-target='log'] .overlay {
+    display: none !important;
+  }
+  body[data-print-target='log'] .research-log {
+    display: block !important;
+  }
+
+  /* Forsøkark: modalarket blir hele siden, uten knappeliste. */
+  body[data-print-target='sheet'] .overlay {
+    position: static;
+    padding: 0;
+    background: none;
+    display: block;
+  }
+  body[data-print-target='sheet'] .sheet {
+    width: 100%;
+    max-height: none;
+    overflow: visible;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  body[data-print-target='sheet'] .sheet__bar {
+    display: none;
+  }
+  body[data-print-target='sheet'] .print-note-area {
+    display: block;
+    margin-top: 28px;
+  }
+
+  /* Fargeringsvennlig: ark-tekst i rene teksttoner. */
+  body[data-print-target='sheet'] .cel-scene {
+    filter: none;
+  }
+}
+
+/* ============================================================
+   Easter eggs og sesongdrakt (FEATURES_V2 §2.3, §3.2)
+   ============================================================ */
+
+/* Natteekspedisjon: nattblå drakt med tre kometstreker og en
+   håndskrevet hilsen. Tier av etter ti sekunder (JS i JournalHome
+   fjerner noden); fade-timingen her matcher varigheten. */
+.night-expedition {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(8, 12, 34, 0.5),
+    rgba(10, 16, 44, 0.68)
+  );
+  animation: night-fade 10s ease forwards;
+}
+
+@keyframes night-fade {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.night-expedition__comet {
+  position: absolute;
+  width: 150px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(253, 246, 227, 0.95));
+  opacity: 0;
+  animation: comet-fly 2.8s ease-in infinite;
+}
+
+.night-expedition__comet--1 {
+  top: 16%;
+  left: -12%;
+  animation-delay: 0.5s;
+}
+.night-expedition__comet--2 {
+  top: 44%;
+  left: -12%;
+  animation-delay: 1.7s;
+}
+.night-expedition__comet--3 {
+  top: 68%;
+  left: -12%;
+  animation-delay: 2.9s;
+}
+
+@keyframes comet-fly {
+  0% {
+    transform: translate(0, 0) rotate(-22deg);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.9;
+  }
+  55% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translate(115vw, -44vh) rotate(-22deg);
+    opacity: 0;
+  }
+}
+
+.night-expedition__note {
+  position: absolute;
+  bottom: 7%;
+  width: 100%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-hand), 'Segoe Script', cursive;
+  font-size: 1.5rem;
+  color: #fdf6e3;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .night-expedition__comet {
+    display: none;
+  }
+}
+
+/* Sesongdrakt (§2.3): ligger over oppslaget som rent pynt. */
+.seasonal-dressing {
+  pointer-events: none;
+  user-select: none;
+}
+
+.seasonal-dressing--bunting {
+  height: 64px;
+  margin: -18px -8px 6px;
+}
+
+.seasonal-dressing--snow {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.seasonal-dressing--flowers {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.snowflake {
+  position: absolute;
+  top: -28px;
+  font-size: 1rem;
+  color: rgba(92, 103, 112, 0.55);
+  animation: snow-drift 8s linear infinite;
+}
+
+@keyframes snow-drift {
+  0% {
+    transform: translateY(0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(105vh) rotate(200deg);
+    opacity: 0;
+  }
+}
+
+.seasonal-flower {
+  position: absolute;
+  width: 64px;
+  height: 64px;
+  opacity: 0.8;
+}
+
+.seasonal-flower--tl {
+  top: -14px;
+  left: -14px;
+  transform: rotate(-16deg);
+}
+
+.seasonal-flower--br {
+  bottom: -14px;
+  right: -14px;
+  transform: rotate(14deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    display: none;
+  }
+}
+
+/* Sesongdrakter positioneres inne i journaloppslaget. */
+.journal-content {
+  position: relative;
+}
+
+/* ============================================================
+   Tilgjengelighet og reaksjoner (FEATURES_V2 §1.2, §4.5)
+   ============================================================ */
+
+/* «Hopp til innhold»: skjult over viewporten inntil tastaturfokus. */
+.skip-link {
+  position: absolute;
+  top: -56px;
+  left: 12px;
+  z-index: 100;
+  padding: 10px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 8px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-sans, sans-serif);
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s ease;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* Reaksjonsknapper i detaljarket (§4.5). */
+.reaction-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid color-mix(in srgb, var(--ink) 25%, transparent);
+  border-radius: 999px;
+  background: var(--card);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    border-color 0.12s ease;
+}
+
+.reaction-btn:hover {
+  transform: scale(1.08);
+}
+
+/* Skjult spor-merke (FEATURES_V2 §3.7): voks-lignende doodle-sticker. */
+.trail-sticker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 8px 16px;
+  border: 2px dashed var(--accent);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-family: var(--font-hand), 'Segoe Script', cursive;
+  font-size: 1.15rem;
+  font-weight: 700;
+  rotate: -2deg;
+}

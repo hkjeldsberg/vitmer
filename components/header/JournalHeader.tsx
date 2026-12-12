@@ -8,7 +8,14 @@ import { ThemeToggle } from '@/components/header/ThemeToggle';
  * et lappende terracotta-merke øverst til høyre med binderskive
  * og «Overrask meg!»-knapp (design/DESIGN_PLAN.md §3, fase 3).
  */
-export function JournalHeader({ onRandomize }: { onRandomize: () => void }) {
+export function JournalHeader({
+  onRandomize,
+  randomizeLabel,
+}: {
+  onRandomize: () => void;
+  /** Sesongetikett (§3.6): «Overrask meg! (særs dag i dag)» på 17. mai m.m. */
+  randomizeLabel?: string;
+}) {
   return (
     <header className="relative flex flex-col gap-8 lg:flex-row lg:items-start lg:justify-between lg:gap-6">
       {/* Venstre: ordmerke + stempeletikett + subtitle */}
@@ -37,7 +44,7 @@ export function JournalHeader({ onRandomize }: { onRandomize: () => void }) {
           onClick={onRandomize}
           className="rounded-full bg-accent-terracotta px-5 py-2.5 font-sans text-base font-bold text-page shadow-clip transition-transform hover:-translate-y-0.5 active:translate-y-0"
         >
-          Overrask meg!
+          {randomizeLabel ?? 'Overrask meg!'}
         </button>
         </div>
       </div>

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- VitMer-ikon: erlenmeyerkolbe på kraftpapir (FEATURES_V2 §4.1) -->
+  <rect width="512" height="512" rx="96" fill="#f6f1e7"/>
+  <rect width="512" height="512" rx="96" fill="none" stroke="#d8cdb8" stroke-width="8"/>
+  <!-- Væske nedi kolben -->
+  <path d="M176 320 H336 L368 384 A48 48 0 0 1 324 448 H188 A48 48 0 0 1 144 384 Z" fill="#c2552f" opacity="0.9"/>
+  <!-- Kolbeomriss -->
+  <path d="M216 88 H296 V120 H280 V200 L368 384 A48 48 0 0 1 324 448 H188 A48 48 0 0 1 144 384 L232 200 V120 H216 Z"
+        fill="none" stroke="#2b231d" stroke-width="20" stroke-linejoin="round"/>
+  <!-- Bobler -->
+  <circle cx="232" cy="368" r="10" fill="#f6f1e7"/>
+  <circle cx="272" cy="398" r="7" fill="#f6f1e7"/>
+  <circle cx="256" cy="342" r="6" fill="#f6f1e7"/>
+  <!-- Masking-tape-lapp øverst -->
+  <rect x="196" y="64" width="120" height="34" rx="4" fill="#e6d5a7" opacity="0.85" transform="rotate(-4 256 81)"/>
+</svg>

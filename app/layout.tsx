@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Fraunces, Plus_Jakarta_Sans, Caveat } from 'next/font/google';
+import { PwaRegister } from '@/components/PwaRegister';
 import './globals.css';
 
 /* Fraunces — serif til overskrifter og vitmer-ordmerke (DESIGN_PLAN §3, fase 1). */
@@ -35,6 +36,19 @@ export const metadata: Metadata = {
   title: 'VitMer — Hjemmeforsøk for nysgjerrige barn',
   description:
     'VitMer er en norsk katalog med enkle, sanselige hjemmeforsøk for barn fra 2 til 10 år — laget av ting du allerede har på kjøkkenet.',
+  openGraph: {
+    title: 'VitMer — Hjemmeforsøk for nysgjerrige barn',
+    description:
+      'Katalog med sanselige hjemmeforsøk for barn 2–10 år, fra ting du allerede har på kjøkkenet.',
+    locale: 'nb_NO',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'VitMer — Hjemmeforsøk for nysgjerrige barn',
+    description:
+      'Katalog med sanselige hjemmeforsøk for barn 2–10 år, fra ting du allerede har på kjøkkenet.',
+  },
 };
 
 export const viewport: Viewport = {
@@ -50,15 +64,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${fraunces.variable} ${jakarta.variable} ${caveat.variable}`}
     >
       <head>
-        {/* Kveldsmodus: sett data-theme før første paint så siden ikke
-            blender i lyst tema. Nøkkelen må matche ThemeToggle.tsx. */}
+        {/* Tema (lys/mørk/sketch): sett data-theme før første paint så siden
+            ikke blender i galt tema. Nøklene må matche ThemeToggle.tsx. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('vitmer-kveldsmodus')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}`,
+            __html: `try{var t=localStorage.getItem('vitmer-kveldsmodus');if(t==='dark'||t==='sketch')document.documentElement.dataset.theme=t}catch(e){}`,
           }}
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <PwaRegister />
+      </body>
     </html>
   );
 }

@@ -9,28 +9,64 @@ import { useSyncExternalStore } from 'react';
  * moduldelt lager med abonnenter gjør at alle kort og detaljarket
  * deler samme tilstand via useSyncExternalStore — når et forsøk merkes
  * som utført, stempler alle kortene det med en gang.
+ *
+ * Siden FEATURES_V2 §4.2 lagres også gjennomføringsdato per slug, slik at
+ * «Forskningsloggen» kan skrives ut med dato. Lagerformatet er et array
+ * av `{ slug, at }`; det gamle strengformatet leses fortsatt (opgradert
+ * ved første skriving).
  */
 
 const STORAGE_KEY = 'vitmer-utfort';
+
+export interface CompletedEntry {
+  slug: string;
+  /** ISO-dato for gjennomføring; mangler for rad fra eldgammel format. */
+  at?: string;
+}
+
 const EMPTY: ReadonlySet<string> = new Set();
 
 const listeners = new Set<() => void>();
 let snapshot: ReadonlySet<string> | null = null;
+let entriesSnapshot: readonly CompletedEntry[] | null = null;
 
-function load(): ReadonlySet<string> {
+function normalize(raw: unknown): CompletedEntry[] {
+  if (!Array.isArray(raw)) return [];
+  const out: CompletedEntry[] = [];
+  for (const item of raw) {
+    if (typeof item === 'string') {
+      out.push({ slug: item });
+    } else if (item && typeof item === 'object' && typeof (item as CompletedEntry).slug === 'string') {
+      const entry = item as CompletedEntry;
+      out.push({ slug: entry.slug, at: typeof entry.at === 'string' ? entry.at : undefined });
+    }
+  }
+  return out;
+}
+
+function load(): { set: ReadonlySet<string>; entries: CompletedEntry[] } {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return EMPTY;
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set(parsed.filter((s) => typeof s === 'string')) : EMPTY;
+    if (!raw) return { set: EMPTY, entries: [] };
+    const entries = normalize(JSON.parse(raw));
+    return { set: new Set(entries.map((e) => e.slug)), entries };
   } catch {
-    return EMPTY;
+    return { set: EMPTY, entries: [] };
   }
 }
 
 function getSnapshot(): ReadonlySet<string> {
-  if (snapshot === null) snapshot = load();
+  if (snapshot === null) {
+    const loaded = load();
+    snapshot = loaded.set;
+    entriesSnapshot = loaded.entries;
+  }
   return snapshot;
+}
+
+function getEntriesSnapshot(): readonly CompletedEntry[] {
+  getSnapshot();
+  return entriesSnapshot ?? [];
 }
 
 function subscribe(listener: () => void) {
@@ -42,15 +78,17 @@ function subscribe(listener: () => void) {
 
 /** Slå av/på et forsøk som utført og varsele abbonentene. */
 export function toggleCompleted(slug: string) {
-  const next = new Set(getSnapshot());
-  if (next.has(slug)) {
-    next.delete(slug);
+  const current = new Map(getEntriesSnapshot().map((e) => [e.slug, e]));
+  if (current.has(slug)) {
+    current.delete(slug);
   } else {
-    next.add(slug);
+    current.set(slug, { slug, at: new Date().toISOString() });
   }
-  snapshot = next;
+  const entries = [...current.values()];
+  snapshot = new Set(entries.map((e) => e.slug));
+  entriesSnapshot = entries;
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...next]));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
   } catch {
     /* privat modus m.m. — tilstanden likevel, bare ikke lagret */
   }
@@ -59,8 +97,10 @@ export function toggleCompleted(slug: string) {
 
 export function useCompletedExperiments() {
   const completed = useSyncExternalStore(subscribe, getSnapshot, () => EMPTY);
+  const entries = useSyncExternalStore(subscribe, getEntriesSnapshot, () => [] as CompletedEntry[]);
   return {
     completed,
+    entries,
     isCompleted: (slug: string) => completed.has(slug),
     toggleCompleted,
     count: completed.size,

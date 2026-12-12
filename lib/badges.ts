@@ -68,3 +68,65 @@ export function badgeProgress(
     };
   });
 }
+
+/* ------------------------------------------------------------------ */
+/* Milepæler (FEATURES_V2 §4.4)                                        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Milepæler (FEATURES_V2 §4.4): merker som gjøtis før kategorimerka.
+ * Å fullføre en hel kategori på 27+ forsøk er brutalt, så disse gir
+ * synlig framgang underveis.
+ */
+export interface MilestoneBadge {
+  key: string;
+  name: string;
+  description: string;
+}
+
+export const MILESTONE_BADGES: MilestoneBadge[] = [
+  { key: 'forste-funn', name: 'Første funn', description: 'Gjennomfør et forsøk' },
+  { key: 'flittig-forsker', name: 'Flittig forsker', description: 'Gjennomfør 10 forsøk' },
+  { key: 'kjokkenmester', name: 'Kjøkkenmester', description: '5 forsøk fra forrådshyllen' },
+  { key: 'regnvaerhelt', name: 'Regnværshelt', description: '3 værforsøk' },
+  { key: 'muddermester', name: 'Muddermester', description: '5 forsøk med mye søl' },
+];
+
+export interface MilestoneProgress {
+  badge: MilestoneBadge;
+  done: number;
+  total: number;
+  earned: boolean;
+}
+
+/** Ren beregning av milepæler — speiler badgeProgress for kategoriene. */
+export function milestoneProgress(
+  experiments: Experiment[],
+  completed: ReadonlySet<string> | readonly string[]
+): MilestoneProgress[] {
+  const doneSet = completed instanceof Set ? completed : new Set(completed);
+  const doneExps = experiments.filter((e) => doneSet.has(e.slug));
+  const among = (pred: (e: Experiment) => boolean) => doneExps.filter(pred).length;
+
+  const rows: Array<{ badge: MilestoneBadge; done: number; total: number }> = [
+    { badge: MILESTONE_BADGES[0], done: Math.min(doneExps.length, 1), total: 1 },
+    { badge: MILESTONE_BADGES[1], done: Math.min(doneExps.length, 10), total: 10 },
+    {
+      badge: MILESTONE_BADGES[2],
+      done: Math.min(among((e) => e.materials.some((m) => m.pantry_staple)), 5),
+      total: 5,
+    },
+    {
+      badge: MILESTONE_BADGES[3],
+      done: Math.min(among((e) => e.category === 'vaer_og_natur'), 3),
+      total: 3,
+    },
+    {
+      badge: MILESTONE_BADGES[4],
+      done: Math.min(among((e) => e.mess_level === 'mye'), 5),
+      total: 5,
+    },
+  ];
+
+  return rows.map((r) => ({ ...r, earned: r.done >= r.total }));
+}

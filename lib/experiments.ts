@@ -6,7 +6,7 @@
  * Supabase uten å endre komponentene.
  */
 
-import type { Experiment } from './types';
+import { totalTimeMins, type Experiment } from './types.ts';
 
 export const POC_EXPERIMENTS: Experiment[] = [
   {
@@ -5391,6 +5391,162 @@ export const POC_EXPERIMENTS: Experiment[] = [
   },
 ];
 
+/**
+ * Det hemmelige forsøket (#111, FEATURES_V2 §3.1).
+ *
+ * Ligger bevisst utenfor POC_EXPERIMENTS og er `is_published: false`,
+ * slik at røyktestene og den vanlige filtreringen aldri ser det. Det
+ * låses opp i katalogen når noen skriver «heisann» i søkefeltet
+ * (lib/secret.ts + useExperimentFilters). Barn som har oppdaget det,
+ * forstår fort hvorfor verkstednotatene hemmeligheten.
+ */
+export const SECRET_EXPERIMENT: Experiment = {
+  id: 'hemmelig-fjernt-lys',
+  slug: 'fjernt-lys',
+  title: 'Fjernt lys — stjernenatt i stua',
+  summary:
+    'Et speil, én stråle lys og et helt tak full av stjerner — det vanskeligste forsøket vi kjenner til, og bare for de som fant ordet.',
+  age_min: 6,
+  age_max: 10,
+  prep_time_mins: 5,
+  active_time_mins: 15,
+  mess_level: 'lite',
+  supervision: 'samarbeid',
+  category: 'fysikk',
+  materials: [
+    { item: 'Et lite speil (helst stort nok til hånda)', amount: '1 stk', pantry_staple: false },
+    { item: 'Lommelykt', amount: '1 stk', pantry_staple: false },
+    { item: 'Hvitt ark eller et lyst tak', amount: '1 ark', pantry_staple: false },
+    { item: 'Teip (til å holde speilet i ro)', amount: 'litt', pantry_staple: false },
+  ],
+  steps: [
+    {
+      step: 1,
+      text: 'Gjør rommet helt mørkt — slukk lysene og trekk for gardinene.',
+      kid_prompt: 'Hva merker du når det blir helt mørkt?',
+    },
+    {
+      step: 2,
+      text: 'Hold speilet foran lommelykten og pek strålen opp mot arket eller taket.',
+      kid_prompt: 'Hvor ble lyset? Hva skjer om du heller speilet?',
+    },
+    {
+      step: 3,
+      text: 'Flytt speilet sakte og få lyset til å «vandre» over arket — som et stjerneshow på taket.',
+      kid_prompt: 'Kan du «tegne» én stjerne med lyset? Hvor mange stjerner får du plass til?',
+    },
+    {
+      step: 4,
+      text: 'Vipp speilet i små bevegelser og se prikken hoppe som ildfluer over arket.',
+      kid_prompt: 'Hvorfor hopper lyssprikken så langt når speilet beveger seg litt?',
+    },
+    {
+      step: 5,
+      text: 'Snakk til slutt om månen: den kaster ikke noe lys selv — men den bøyer solens hit opp om natten.',
+      kid_prompt: 'Hvorfor kan vi se månen om natten, hvis den ikke har noe lys av seg selv?',
+    },
+  ],
+  science_simple:
+    'Et speil kaster ikke noe lys selv — det kaster det lyset det får. Når lysstrålen treffer speilet, spretter den tilbake i en bestemt vinkel. Ved å vippe speilet velger du hvor lyset skal lande, og én liten prikk kan bli til en hel stjernenatt på taket.',
+  science_advanced:
+    'Refleksjonsloven sier at innfallsvinkelen er lik utfallsvinkelen, målt fra speilnormalen (linjen rett ut fra speilflaten). Når speilet snur med vinkelen v, dreies den reflekterte strålen med 2v — derfor «hopper» en liten vending av speilet langt i prikkens bane. Samme fysikk brukes i periskoper i ubåter, i solkraftverk som styrer sollysets speil mot en mottaker, og i optiske mus som leser overflaten med et lite speil og en sensor.',
+  safety_note:
+    'Aldri pek lys eller speil mot noens øyne, og ikke rett sollyset inn i speilet mot fly eller vinduer. Be en voksen holde lommelykten mens du styrer speilet.',
+  image_url: null,
+  is_published: false,
+  created_at: '2026-06-12T10:00:00.000Z',
+};
+
 export function getExperimentBySlug(slug: string): Experiment | undefined {
   return POC_EXPERIMENTS.find((e) => e.slug === slug);
+}
+
+/**
+ * Valgfrie filtre for `filterAndSortExperiments`.
+ */
+export interface FilterAndSortOptions {
+  /** Case-insensitiv delstreng-søk i tittel, sammendrag og materialer. */
+  query?: string;
+  /** Beholder bare forsøk i denne kategorien (f.eks. «kjemi», «fysikk»). */
+  category?: string;
+  /** Øvre grense for total varighet (forberedelse + aktiv tid, i minutt). */
+  maxDurationMinutes?: number;
+  /**
+   * Tilsynsfilter: `true` beholder bare forsøk der voksen styrer
+   * (`supervision === 'voksen_styrer'`); `false` utelater slike.
+   */
+  adultSupervision?: boolean;
+}
+
+/** Relevansrank for sortering: 0 = tittel starter med søkeordet, 1 = tittel inneholder det, 2 = ellers. */
+type TitleMatchRank = 0 | 1 | 2;
+
+/**
+ * Filtrerer og sorterer et katalogarrangement av forsøk uten å mutere inndata.
+ *
+ * Filtrering:
+ * - `query`: case-insensitiv delstreng mot `title`, `summary` og
+ *   `materials[].item`.
+ * - `category`: eksakt match mot `category` når oppgitt.
+ * - `maxDurationMinutes`: beholder forsøk med total varighet
+ *   (`prep_time_mins + active_time_mins`) under eller lik grensen.
+ * - `adultSupervision`: `true` gir bare `supervision === 'voksen_styrer'`,
+ *   `false` gir bare forsøk uten voksenstyring.
+ *
+ * Sortering (relevans): forsøk der tittelen starter med søkeordet kommer
+ * først, deretter de hvis tittel inneholder søkeordet, ellers alfabetisk
+ * etter `title` (norsk lokaler rekkefølge). Uten `query` blir alt sortert
+ * alfabetisk.
+ *
+ * @param experiments - Katalogen som skal filtreres; muteres aldri.
+ * @param options - Valgfrie filtre; tom option gir en alfabetisk kopi.
+ * @returns Nytt array med matchende forsøk, sortert etter relevans.
+ */
+export function filterAndSortExperiments(
+  experiments: Experiment[],
+  options: FilterAndSortOptions = {},
+): Experiment[] {
+  const query = options.query?.trim().toLowerCase() ?? '';
+
+  const matches = experiments.filter((e) => {
+    if (options.category !== undefined && e.category !== options.category) {
+      return false;
+    }
+    if (
+      options.maxDurationMinutes !== undefined &&
+      totalTimeMins(e) > options.maxDurationMinutes
+    ) {
+      return false;
+    }
+    if (
+      options.adultSupervision !== undefined &&
+      (e.supervision === 'voksen_styrer') !== options.adultSupervision
+    ) {
+      return false;
+    }
+    if (query !== '') {
+      const haystack = [e.title, e.summary, ...e.materials.map((m) => m.item)]
+        .join(' ')
+        .toLowerCase();
+      if (!haystack.includes(query)) {
+        return false;
+      }
+    }
+    return true;
+  });
+
+  const rankOf = (e: Experiment): TitleMatchRank => {
+    const title = e.title.toLowerCase();
+    if (query !== '' && title.startsWith(query)) return 0;
+    if (query !== '' && title.includes(query)) return 1;
+    return 2;
+  };
+
+  // `matches` er allerede et nytt array, så sort her muterer ikke inndata.
+  return matches.sort((a, b) => {
+    const rankDiff = rankOf(a) - rankOf(b);
+    if (rankDiff !== 0) return rankDiff;
+    const alpha = a.title.localeCompare(b.title, 'nb');
+    return alpha !== 0 ? alpha : a.id.localeCompare(b.id);
+  });
 }

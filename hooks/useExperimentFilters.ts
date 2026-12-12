@@ -1,7 +1,8 @@
 'use client';
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { pickSurprise, surprisePool } from '@/lib/random';
+import { isSecretUnlocked } from '@/lib/secret';
 import {
   ageBracket,
   matchesFilters,
@@ -39,11 +40,23 @@ export function useExperimentFilters(experiments: Experiment[]) {
     );
   }, []);
 
+  // Søket drives av useDeferredValue (FEATURES_V2 §1.3): inputsfeltet
+  // responderer straks, mens det dyreste — å filtrere og diff-e 110 kort —
+  // kjører i en lavere prioritet. Ingen UX-endring, bare jevn typing.
+  const deferredQuery = useDeferredValue(searchQuery);
+
+  /* Hemmelighetsordet (§3.1): «heisann» låser opp det hemmelige
+     forsøket (#111) i katalogen. Oppføringer filtreres som usualt. */
+  const secretUnlocked = isSecretUnlocked(deferredQuery);
+
   const filteredExperiments = useMemo(() => {
     return experiments.filter((e) => {
-      if (!e.is_published) return false;
+      const isSecret = !e.is_published;
+      if (isSecret && !secretUnlocked) return false;
       const baseMatch = matchesFilters(e, {
-        query: searchQuery,
+        // Det hemmelige forsøket matcher uansett søkeord (det er jo
+        // ordet som låste det opp); øvrige søkes som normal.
+        query: isSecret ? '' : deferredQuery,
         age: selectedExactAge,
         time: selectedDuration,
         category: selectedCategory,
@@ -58,7 +71,8 @@ export function useExperimentFilters(experiments: Experiment[]) {
     });
   }, [
     experiments,
-    searchQuery,
+    deferredQuery,
+    secretUnlocked,
     selectedAgeGroup,
     selectedExactAge,
     selectedIngredients,
@@ -79,13 +93,24 @@ export function useExperimentFilters(experiments: Experiment[]) {
   /**
    * «Overrask meg!» — trekker et tilfeldig forsøk fra dem som matcher
    * gjeldende filter (hele katalogen hvis ingen filtre er valgt).
+   *
+   * `preferSlugs` (§3.6, FEATURES_V2) kan bias-e trekket mot et mindretall
+   * av poolen — brukt av sesongdager. Hvis ingen i puljen matcher
+   * preferanselisten, bias-es det ikke.
    */
-  const pickRandomExperiment = useCallback((): Experiment | null => {
-    const pool = surprisePool(filteredExperiments, selectedExactAge);
-    const picked = pickSurprise(pool, lastPickedId.current);
-    if (picked) lastPickedId.current = picked.id;
-    return picked;
-  }, [filteredExperiments, selectedExactAge]);
+  const pickRandomExperiment = useCallback(
+    (preferSlugs?: string[]): Experiment | null => {
+      let pool = surprisePool(filteredExperiments, selectedExactAge);
+      if (preferSlugs && preferSlugs.length > 0) {
+        const preferred = pool.filter((e) => preferSlugs.includes(e.slug));
+        if (preferred.length > 0) pool = preferred;
+      }
+      const picked = pickSurprise(pool, lastPickedId.current);
+      if (picked) lastPickedId.current = picked.id;
+      return picked;
+    },
+    [filteredExperiments, selectedExactAge],
+  );
 
   return {
     searchQuery,

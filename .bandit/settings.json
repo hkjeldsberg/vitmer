@@ -6,10 +6,10 @@
       "run_command:npm [\"--version\"]*",
       "run_command:node [\"-v\"]*",
       "run_command:npm [\"-v\"]*",
-      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/package.json",
-      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/tsconfig.json",
-      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/*",
-      "write_file:/Users/hkjeldsberg/ProjectsSpec/vitmer/lib/types.ts"
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/family/vitmer/package.json",
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/family/vitmer/tsconfig.json",
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/family/vitmer/*",
+      "write_file:/Users/hkjeldsberg/ProjectsSpec/family/vitmer/lib/types.ts"
     ]
   }
 }
